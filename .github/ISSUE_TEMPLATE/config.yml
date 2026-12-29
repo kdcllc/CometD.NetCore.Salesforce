@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Paid help
+    url: https://kingdavidconsulting.com/contact?utm_source=nuget&utm_medium=readme&utm_campaign=cometd.netcore.salesforce
+    about: Paid upgrade, integration and production help from King David Consulting LLC. See SUPPORT.md.

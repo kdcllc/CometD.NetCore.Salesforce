@@ -88,6 +88,15 @@ namespace AuthApp.UnitTest
             Assert.Equal("get-tokens", app.Name);
         }
 
+        [Fact]
+        public async System.Threading.Tasks.Task Execute_MissingRequiredConfig_ReturnsExitCode1()
+        {
+            var console = PhysicalConsole.Singleton;
+            var code = await CommandLineApplication.ExecuteAsync<TokenGeneratorCommand>(console, new[] { "-e", "Development" });
+
+            Assert.Equal(1, code);
+        }
+
         private static CommandLineApplication<TokenGeneratorCommand> Build() =>
             new CommandLineApplication<TokenGeneratorCommand>(PhysicalConsole.Singleton, System.IO.Directory.GetCurrentDirectory());
 

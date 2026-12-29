@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 
@@ -11,9 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-using TextCopy;
+using Pastel;
 
-using Console = Colorful.Console;
+using TextCopy;
 
 namespace AuthApp
 {
@@ -37,7 +38,7 @@ namespace AuthApp
 
             if (options.Verbose)
             {
-                Console.WriteLine($"ContentRoot:{fullPath}", color: Color.Green);
+                Console.WriteLine($"ContentRoot:{fullPath}".Pastel(Color.Green));
             }
 
             builder

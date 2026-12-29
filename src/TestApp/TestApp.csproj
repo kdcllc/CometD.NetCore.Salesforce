@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net6.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
 	</PropertyGroup>
 
@@ -10,6 +10,8 @@
     <PackageReference Include="Bet.Extensions" />
     <PackageReference Include="Bet.Extensions.AzureVault" />
     <PackageReference Include="Bet.Extensions.Logging" />
+    <!-- pin: fixes NU1904 (transitive 4.7.0 via Bet.Extensions.Logging → ApplicationInsights) -->
+    <PackageReference Include="System.Drawing.Common" />
 		<PackageReference Include="Bet.Extensions.Hosting" />
 
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" />

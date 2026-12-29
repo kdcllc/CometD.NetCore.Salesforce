@@ -13,6 +13,10 @@ This is a dotnet cli Saleforce Refresh and Access Tokens Generation tool.
 
 [![buymeacoffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/vyve0og)
 
+## Paid help
+
+Do you need help moving to 4.0.0, setting up the Salesforce OAuth token flow with the `salesforce` tool, or running this library in production? The maintainer, an engineer with more than 25 years of experience, does this work at King David Consulting LLC. [Use the contact form](https://kingdavidconsulting.com/contact?utm_source=nuget&utm_medium=readme&utm_campaign=cometd.netcore.salesforce) or read [SUPPORT.md](https://github.com/kdcllc/CometD.NetCore.Salesforce/blob/master/SUPPORT.md).
+
 ## Give a Star! :star:
 
 If you like or are using this project to learn or start your solution, please give it a star. Thanks!
@@ -102,9 +106,9 @@ Or specify url within the dotnet cli tool like so:
 ```bash
     # windows
     dotnet build -r win-x64 -c Release  -p:PackAsTool=false
-    dotnet publish -r win-x64 -c Release  -p:PackAsTool=false -p:PublishSingleFile=true -p:PublishTrimmed=true -p:PublishReadyToRun=true -f net6.0 -o ../../packages
+    dotnet publish -r win-x64 -c Release  -p:PackAsTool=false -p:PublishSingleFile=true -p:PublishTrimmed=true -p:PublishReadyToRun=true -f net10.0 -o ../../packages
 
     # linux
     dotnet build -r linux-x64 -c Release  -p:PackAsTool=false
-    dotnet publish -r linux-x64 -c Release  -p:PackAsTool=false -p:PublishSingleFile=true -p:PublishTrimmed=true -p:PublishReadyToRun=false -f net6.0 -o ../../packages
+    dotnet publish -r linux-x64 -c Release  -p:PackAsTool=false -p:PublishSingleFile=true -p:PublishTrimmed=true -p:PublishReadyToRun=false -f net10.0 -o ../../packages
 ```

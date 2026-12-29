@@ -11,7 +11,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-using Console = Colorful.Console;
+using Pastel;
 
 namespace AuthApp
 {
@@ -100,7 +100,7 @@ namespace AuthApp
             }
             catch (OptionsValidationException exv)
             {
-                Console.WriteLine($"Not all of the required configurations has been provided. {exv.Message}", Color.Red);
+                Console.WriteLine($"Not all of the required configurations has been provided. {exv.Message}".Pastel(Color.Red));
 
                 app.ShowHelp();
 
@@ -108,7 +108,7 @@ namespace AuthApp
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message, Color.Red);
+                Console.WriteLine(ex.Message.Pastel(Color.Red));
 
                 return 1;
             }

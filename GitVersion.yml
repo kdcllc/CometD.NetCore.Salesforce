@@ -4,7 +4,7 @@
 # `3.1.0-1` on master.
 workflow: GitHubFlow/v1
 mode: ContinuousDeployment
-next-version: 3.1.0
+next-version: 4.0.0
 branches:
   main:
     mode: ContinuousDeployment

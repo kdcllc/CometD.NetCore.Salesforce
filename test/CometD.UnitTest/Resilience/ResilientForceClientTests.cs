@@ -284,6 +284,20 @@ namespace CometD.UnitTest.Resilience
         }
 
         [Fact]
+        public async Task ArgumentException_IsNotRetried_AndPropagates()
+        {
+            var attempts = 0;
+            var (c, _, _, _) = Build(onMake: n =>
+            {
+                Interlocked.Increment(ref attempts);
+                throw new ArgumentException("deterministic input failure");
+            });
+
+            await Assert.ThrowsAsync<ArgumentException>(() => c.DescribeGlobalAsync());
+            Assert.Equal(1, attempts);
+        }
+
+        [Fact]
         public async Task TransientException_ExceedingRetry_Propagates()
         {
             var attempts = 0;

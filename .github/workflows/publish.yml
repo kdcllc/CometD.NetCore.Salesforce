@@ -22,6 +22,8 @@ on:
       - 'build/**'
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'global.json'
       - 'GitVersion.yml'
 
 concurrency:
@@ -50,6 +52,8 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
+          global-json-file: global.json
+          # 8.0.x runtime for GitVersion.Tool 6.4 (ships net8.0/net9.0 only, rollForward false)
           dotnet-version: "8.0.x"
 
       - name: Install GitVersion

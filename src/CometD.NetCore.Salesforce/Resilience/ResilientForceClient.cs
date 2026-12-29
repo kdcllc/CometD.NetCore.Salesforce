@@ -407,7 +407,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             var jitterer = new Random();
 
             return Policy
-                .Handle<Exception>(x => !(x is ForceApiException))
+                .Handle<Exception>(x => !(x is ForceApiException) && !(x is ArgumentException))
                 .WaitAndRetryAsync(
                       retryCount: _options.Retry,    // exponential back-off plus some jitter
                       sleepDurationProvider: (retryAttempt, context) =>
