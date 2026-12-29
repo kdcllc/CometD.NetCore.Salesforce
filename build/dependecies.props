@@ -2,12 +2,8 @@
 
   <PropertyGroup>
     <RunCodeAnalysis>true</RunCodeAnalysis>
-    <NetCoreCommonVersion>[3.*, )</NetCoreCommonVersion>
+    <NetCoreCommonVersion>[8.*, )</NetCoreCommonVersion>
     <BetCommonVersion>[4.*, )</BetCommonVersion>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net6.0' Or '$(TargetFramework)' == 'netstandard2.1'">
-    <NetCoreCommonVersion>[6.*, )</NetCoreCommonVersion>
   </PropertyGroup>
 
   <ItemGroup Label="NetCore">
@@ -44,6 +40,8 @@
     <PackageReference Update="Microsoft.NET.Test.Sdk" Version="[17.*, )" />
     <PackageReference Update="xunit" Version="[2.*, )" />
     <PackageReference Update="xunit.runner.visualstudio" Version="[2.*, )" />
+    <PackageReference Update="Moq" Version="4.20.72" />
+    <PackageReference Update="coverlet.collector" Version="6.0.4" />
   </ItemGroup>
 
   <ItemGroup Label="Analyzers">

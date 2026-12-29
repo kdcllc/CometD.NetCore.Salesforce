@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salesforce setup - CometD.NetCore.Salesforce</title>
+<meta name="description" content="Create a Salesforce Connected App and Platform Event for use with CometD.NetCore.Salesforce.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="CometD.NetCore.Salesforce logo"><span>CometD.NetCore.Salesforce</span></a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="index.html#configuration">Configuration</a></li>
+        <li><a href="index.html#quick-start">Quick start</a></li>
+        <li><a href="index.html#cli">CLI</a></li>
+        <li><a href="index.html#releases">Releases</a></li>
+        <li><a href="setup.html" aria-current="page">Salesforce setup</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Salesforce setup</h1>
+      <p class="lead">Create a Connected App and a Platform Event so your application can authenticate and subscribe.</p>
+      <div class="btns">
+        <a class="btn primary" href="#sandbox">Start</a>
+        <a class="btn" href="index.html">Back to home</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="sandbox">
+    <div class="wrap">
+      <h2>1. Get a Salesforce org</h2>
+      <p>Sign up for a development sandbox at <a href="https://developer.salesforce.com/signup">developer.salesforce.com/signup</a>. There is also a <a href="https://www.youtube.com/watch?v=L6OWyCfQD6U">setup video</a>.</p>
+    </div>
+  </section>
+
+  <section id="connected-app">
+    <div class="wrap">
+      <h2>2. Create a Connected App</h2>
+      <ol class="steps">
+        <li>Go to Setup, type <code>manage</code> in Quick Find, open <strong>App Manager</strong> and choose <strong>New Connected App</strong>.</li>
+        <li>Fill in the basic information.
+          <img class="shot" src="assets/new-app-basic-info.jpg" alt="New Connected App form with Connected App Name and API Name set to TestApp and a contact email filled in"></li>
+        <li>Under <strong>API (Enable OAuth Settings)</strong>, enable OAuth, set the callback URL to <code>http://localhost:5050/</code> and select the OAuth scopes, including <code>api</code>, <code>openid</code>, basic information (<code>profile</code>) and <code>refresh_token, offline_access</code>.
+          <img class="shot" src="assets/new-app-api-auth.jpg" alt="OAuth settings with OAuth enabled, callback URL http://localhost:5050/ and the selected OAuth scopes"></li>
+        <li>Save, then copy the <strong>Consumer Key</strong> and <strong>Consumer Secret</strong>. They are your <code>ClientId</code> and <code>ClientSecret</code>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="platform-event">
+    <div class="wrap">
+      <h2>3. Create a Platform Event</h2>
+      <ol class="steps">
+        <li>Go to Setup, type <code>Events</code> in Quick Find, open <strong>Platform Events</strong> and choose <strong>New Platform Event</strong>.
+          <img class="shot" src="assets/new-platform-event.jpg" alt="Platform Event definition with label and object name Custom_Event and deployment status Deployed"></li>
+        <li>Add a custom field to the event.
+          <img class="shot" src="assets/new-platform-event-field.jpg" alt="Platform Event fields showing a custom text field named Customer_Name__c"></li>
+      </ol>
+      <p>The API name of this event is <code>Custom_Event__e</code>, so its channel is <code>/event/Custom_Event__e</code>.</p>
+    </div>
+  </section>
+
+  <section id="tokens">
+    <div class="wrap">
+      <h2>4. Get a refresh token</h2>
+      <p>Install the CLI and run it with your Consumer Key and Secret. It opens a browser for you to log in.</p>
+      <pre><code>dotnet tool install -g salesforce
+salesforce get-tokens --key:{key} --secret:{secret} --login:https://login.salesforce.com</code></pre>
+      <p>Use <code>https://test.salesforce.com</code> as the login URL for a test (sandbox) environment. See <a href="https://github.com/developerforce/Force.com-Toolkit-for-NET/wiki/Web-Server-OAuth-Flow-Sample#am-i-using-the-test-environment">which environment am I using</a>.</p>
+      <p>To use the username/password flow instead, leave <code>RefreshToken</code> empty and provide <code>Username</code>, <code>Password</code> and <code>UserPasswordToken</code> (the API security token).</p>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="wrap">
+      <h2>5. Configure and test</h2>
+      <p>Put your values in the <a href="index.html#configuration">configuration</a>, run the <a href="index.html#quick-start">quick start</a>, then publish a test event with <a href="https://workbench.developerforce.com/login.php?startUrl=%2Finsert.php">Workbench</a>.</p>
+      <p class="note">To install the app within your production org, use the sandbox custom domain to log in to Workbench.</p>
+      <p><a href="index.html">Back to the home page</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>CometD.NetCore.Salesforce is released under the MIT License.</div>
+    <ul>
+      <li><a href="https://github.com/kdcllc/CometD.NetCore.Salesforce">GitHub</a></li>
+      <li><a href="https://www.nuget.org/packages/CometD.NetCore.Salesforce">NuGet: library</a></li>
+      <li><a href="https://www.nuget.org/packages/salesforce">NuGet: salesforce tool</a></li>
+      <li><a href="index.html">Home</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

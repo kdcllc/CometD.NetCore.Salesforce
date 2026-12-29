@@ -44,9 +44,22 @@ namespace CometD.NetCore.Salesforce
             IOptions<SalesforceConfiguration> options,
             ILogger<ResilientStreamingClient> logger)
         {
-            _logger = logger;
+            if (tokenResponse == null)
+            {
+                throw new ArgumentNullException(nameof(tokenResponse));
+            }
+
+            if (options == null)
+            {
+                throw new ArgumentNullException(nameof(options));
+            }
+
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _options = options.Value;
             _tokenResponse = tokenResponse();
+
+            InvalidReplayIdStrategy = replayId =>
+                _logger.LogWarning("Invalid replay id {ReplayId} was provided; no strategy configured.", replayId);
 
             CreateBayeuxClient();
         }
@@ -115,14 +128,14 @@ namespace CometD.NetCore.Salesforce
         /// <inheritdoc/>
         public void Handshake(int timeout)
         {
-            if (_bayeuxClient == null)
-            {
-                return;
-            }
-
             if (_isDisposed)
             {
                 throw new ObjectDisposedException("Cannot connect when disposed");
+            }
+
+            if (_bayeuxClient == null)
+            {
+                return;
             }
 
             _logger.LogDebug("Handshaking...");
@@ -232,12 +245,21 @@ namespace CometD.NetCore.Salesforce
             {
                 var start = e.IndexOf('{');
                 var end = e.IndexOf('}');
-                var replayIdString = e.Substring(start + 1, end - (start + 1));
 
-                if (int.TryParse(replayIdString, out var replayId))
+                if (start < 0 || end <= start
+                    || !long.TryParse(e.Substring(start + 1, end - (start + 1)), out var replayId))
                 {
-                    InvalidReplayIdStrategy(replayId);
+                    _logger.LogWarning("Unable to parse replay id from message: {message}", e);
+                    return;
                 }
+
+                if (replayId < int.MinValue || replayId > int.MaxValue)
+                {
+                    _logger.LogWarning("Replay id {ReplayId} is outside the int range and was not passed to the strategy.", replayId);
+                    return;
+                }
+
+                InvalidReplayIdStrategy?.Invoke((int)replayId);
             }
             else
             {

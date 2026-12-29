@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading;
+using System.Threading.Tasks;
 
 using CometD.NetCore.Salesforce;
 using CometD.NetCore.Salesforce.Resilience;
@@ -79,57 +80,24 @@ namespace Microsoft.Extensions.DependencyInjection
         private static IServiceCollection AddResilentForceClient(this IServiceCollection services, string optionName)
         {
             services.TryAddSingleton<IResilientForceClient, ResilientForceClient>();
+            services.TryAddSingleton<ISalesforceAuthenticator, SalesforceAuthenticator>();
 
             services.TryAddSingleton<Func<AsyncExpiringLazy<AccessTokenResponse>>>(sp => () =>
             {
                 var options = sp.GetRequiredService<IOptionsMonitor<SalesforceConfiguration>>().Get(optionName);
-
-                if (!TimeSpan.TryParse(options.TokenExpiration, out var tokenExpiration))
-                {
-                    tokenExpiration = TimeSpan.FromHours(1);
-                }
+                var authenticator = sp.GetRequiredService<ISalesforceAuthenticator>();
 
                 return new AsyncExpiringLazy<AccessTokenResponse>(async data =>
                 {
                     if (data.Result == null
                         || DateTime.UtcNow > data.ValidUntil.Subtract(TimeSpan.FromSeconds(30)))
                     {
-                        var policy = Policy
-                                .Handle<Exception>()
-                                .WaitAndRetryAsync(
-                                    retryCount: options.Retry,
-                                    sleepDurationProvider: (retryAttempt) => TimeSpan.FromSeconds(Math.Pow(options.BackoffPower, retryAttempt)));
-
-                        var authClient = await policy.ExecuteAsync(async () =>
-                        {
-                            var auth = new AuthenticationClient();
-
-                            if (string.IsNullOrWhiteSpace(options.RefreshToken) &&
-                                !string.IsNullOrWhiteSpace(options.Username))
-                            {
-                                await auth.UsernamePasswordAsync(
-                                    options.ClientId,
-                                    options.ClientSecret,
-                                    options.Username,
-                                    options.Password + options.UserPasswordToken,
-                                    $"{options.LoginUrl}{options.OAuthUri}");
-                            }
-                            else
-                            {
-                                await auth.TokenRefreshAsync(
-                                    options.RefreshToken,
-                                    options.ClientId,
-                                    options.ClientSecret,
-                                    $"{options.LoginUrl}{options.OAuthUri}");
-                            }
-
-                            return auth;
-                        });
+                        var auth = await AuthenticateWithRetryAsync(authenticator, options);
 
                         return new AsyncExpirationValue<AccessTokenResponse>
                         {
-                            Result = authClient.AccessInfo,
-                            ValidUntil = DateTimeOffset.UtcNow.Add(tokenExpiration)
+                            Result = auth.AccessInfo,
+                            ValidUntil = DateTimeOffset.UtcNow.Add(GetTokenExpiration(options))
                         };
                     }
 
@@ -140,56 +108,24 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddSingleton<Func<AsyncExpiringLazy<ForceClient>>>(sp => () =>
             {
                 var options = sp.GetRequiredService<IOptionsMonitor<SalesforceConfiguration>>().Get(optionName);
-
-                if (!TimeSpan.TryParse(options.TokenExpiration, out var tokenExpiration))
-                {
-                    tokenExpiration = TimeSpan.FromHours(1);
-                }
+                var authenticator = sp.GetRequiredService<ISalesforceAuthenticator>();
 
                 return new AsyncExpiringLazy<ForceClient>(async data =>
                 {
                     if (data.Result == null
                         || DateTime.UtcNow > data.ValidUntil.Subtract(TimeSpan.FromSeconds(30)))
                     {
-                        var policy = Policy
-                                  .Handle<Exception>()
-                                  .WaitAndRetryAsync(
-                                      retryCount: options.Retry,
-                                      sleepDurationProvider: (retryAttempt) => TimeSpan.FromSeconds(Math.Pow(options.BackoffPower, retryAttempt)));
+                        var auth = await AuthenticateWithRetryAsync(authenticator, options);
 
-                        var client = await policy.ExecuteAsync(async () =>
-                        {
-                            var authClient = new AuthenticationClient();
-
-                            if (string.IsNullOrWhiteSpace(options.RefreshToken) &&
-                                !string.IsNullOrWhiteSpace(options.Username))
-                            {
-                                await authClient.UsernamePasswordAsync(
-                                    options.ClientId,
-                                    options.ClientSecret,
-                                    options.Username,
-                                    options.Password + options.UserPasswordToken,
-                                    $"{options.LoginUrl}{options.OAuthUri}");
-                            }
-                            else
-                            {
-                                await authClient.TokenRefreshAsync(
-                                    options.RefreshToken,
-                                    options.ClientId,
-                                    options.ClientSecret,
-                                    $"{options.LoginUrl}{options.OAuthUri}");
-                            }
-
-                            return new ForceClient(
-                                authClient.AccessInfo.InstanceUrl,
-                                authClient.ApiVersion,
-                                authClient.AccessInfo.AccessToken);
-                        });
+                        var client = new ForceClient(
+                            auth.AccessInfo.InstanceUrl,
+                            auth.ApiVersion,
+                            auth.AccessInfo.AccessToken);
 
                         return new AsyncExpirationValue<ForceClient>
                         {
                             Result = client,
-                            ValidUntil = DateTimeOffset.UtcNow.Add(tokenExpiration)
+                            ValidUntil = DateTimeOffset.UtcNow.Add(GetTokenExpiration(options))
                         };
                     }
 
@@ -198,6 +134,26 @@ namespace Microsoft.Extensions.DependencyInjection
             });
 
             return services;
+        }
+
+        private static TimeSpan GetTokenExpiration(SalesforceConfiguration options)
+        {
+            return TimeSpan.TryParse(options.TokenExpiration, out var tokenExpiration)
+                ? tokenExpiration
+                : TimeSpan.FromHours(1);
+        }
+
+        private static Task<SalesforceAuthenticationResult> AuthenticateWithRetryAsync(
+            ISalesforceAuthenticator authenticator,
+            SalesforceConfiguration options)
+        {
+            var policy = Policy
+                .Handle<Exception>()
+                .WaitAndRetryAsync(
+                    retryCount: options.Retry,
+                    sleepDurationProvider: (retryAttempt) => TimeSpan.FromSeconds(Math.Pow(options.BackoffPower, retryAttempt)));
+
+            return policy.ExecuteAsync(() => authenticator.AuthenticateAsync(options));
         }
     }
 }

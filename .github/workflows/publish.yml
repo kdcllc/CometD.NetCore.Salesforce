@@ -1,0 +1,134 @@
+# Release model:
+#   - Merging to master publishes a stable release (version from GitVersion).
+#   - A prerelease is published manually: "Run workflow" on a feature/ or fix/ branch.
+#     The optional "version" input overrides the GitVersion result.
+name: "Publish CI/CD"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version override (leave empty to use GitVersion)'
+        required: false
+        type: string
+
+  push:
+    branches:
+      - master
+    # Publish only when the shipped packages can change.
+    # Use workflow_dispatch to publish manually otherwise.
+    paths:
+      - 'src/**'
+      - 'build/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'GitVersion.yml'
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  configuration: Release
+  solution: CometD.NetCore.Salesforce.sln
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for NuGet trusted publishing (OIDC)
+    outputs:
+      Version: ${{ steps.ver.outputs.version }}
+      CommitsSinceVersionSource: ${{ steps.gitversion.outputs.commitsSinceVersionSource }}
+      Override: ${{ inputs.version != '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # GitVersion needs all history, tags and branches
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v3.2.1
+        with:
+          versionSpec: '6.4.x'
+
+      - name: Use GitVersion
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v3.2.1
+
+      - name: Resolve version
+        id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GITVERSION_SEMVER: ${{ steps.gitversion.outputs.semVer }}
+        run: |
+          version="${INPUT_VERSION:-$GITVERSION_SEMVER}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then echo "::error::Invalid version '$version'"; exit 1; fi
+          if [ "$GITHUB_REF" != "refs/heads/master" ] && [[ "$version" != *-* ]]; then echo "::error::Stable version $version can only be published from master; use a prerelease suffix (e.g. 3.1.0-fix.1)"; exit 1; fi
+          echo "Version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.solution }} -v quiet
+
+      - name: Build
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: dotnet build ${{ env.solution }} --configuration ${{ env.configuration }} -p:Version="$VERSION"
+
+      - name: Test
+        run: dotnet test ${{ env.solution }} --no-build -c ${{ env.configuration }} --verbosity normal
+
+      - name: Package CometD.NetCore.Salesforce
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: dotnet pack src/CometD.NetCore.Salesforce/CometD.NetCore.Salesforce.csproj --configuration ${{ env.configuration }} -p:Version="$VERSION" -o packages
+
+      - name: Package salesforce tool
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: dotnet pack src/AuthApp/AuthApp.csproj --configuration ${{ env.configuration }} -p:Version="$VERSION" -o packages
+
+      - name: Upload packages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages/*.nupkg
+
+      # https://learn.microsoft.com/nuget/nuget-org/trusted-publishing
+      - name: NuGet login (OIDC -> temp API key)
+        uses: NuGet/login@v1
+        id: nuget_login
+        with:
+          user: ${{ vars.NUGET_USER }} # repository variable (nuget.org profile name), not a secret
+
+      - name: Publish NuGet packages
+        run: dotnet nuget push packages/*.nupkg --api-key ${{ steps.nuget_login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  tag:
+    needs: build
+    runs-on: ubuntu-latest
+    if: needs.build.outputs.CommitsSinceVersionSource > 0 || needs.build.outputs.Override == 'true'
+    concurrency:
+      group: release-${{ needs.build.outputs.Version }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.Version }}
+        run: .github/scripts/create-release.sh "$VERSION" packages "${{ github.sha }}"
