@@ -17,7 +17,7 @@ Release notes for version X.Y.Z are read from the `## [X.Y.Z]` section; prerelea
 * The build pins the .NET 10 SDK via `global.json` (10.0.100, rollForward latestFeature).
 * Central Package Management: `Directory.Packages.props` replaces `build/dependecies.props`.
 * `Microsoft.SourceLink.GitHub` was removed; the SDK provides Source Link.
-* CometD.NetCore2 2.2.0.
+* CometD.NetCore2 2.2.1.
 * Added `SUPPORT.md` and a "Paid help" section, and both packages now ship their README on nuget.org.
 * McMaster.Extensions.CommandLineUtils 5.1.0.
 * TextCopy 8.0.0.

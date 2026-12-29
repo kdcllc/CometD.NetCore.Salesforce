@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Shared Libraries">
-    <PackageVersion Include="CometD.NetCore2" Version="2.2.0" />
+    <PackageVersion Include="CometD.NetCore2" Version="2.2.1" />
     <PackageVersion Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" />
     <PackageVersion Include="NetCoreForce.Client" Version="6.1.0" />
     <PackageVersion Include="Polly" Version="7.2.1" />
