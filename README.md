@@ -37,6 +37,18 @@ If you like or are using this project to learn or start your solution, please gi
     dotnet add package CometD.NetCore.Salesforce
 ```
 
+## Build and test
+
+Prerequisites: .NET 8 SDK or newer (the library still targets `netstandard2.0`, `netstandard2.1` and `net6.0`).
+
+```bash
+dotnet build CometD.NetCore.Salesforce.sln -c Release
+dotnet test CometD.NetCore.Salesforce.sln -c Release
+dotnet test CometD.NetCore.Salesforce.sln -c Release --collect:"XPlat Code Coverage"
+```
+
+Coverage reports (cobertura) are written under each test project's `TestResults/` folder. Tests never call Salesforce; all external access is mocked.
+
 ## Saleforce Setup
 
 [Watch Video](https://www.youtube.com/watch?v=L6OWyCfQD6U)

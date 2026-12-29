@@ -41,6 +41,11 @@ namespace CometD.NetCore.Salesforce.Resilience
 
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
+            if (options == null)
+            {
+                throw new ArgumentNullException(nameof(options));
+            }
+
             _forceClient = forceClient();
             _options = options.Value;
 
@@ -61,7 +66,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.CountQuery(queryString, queryAll);
                 },
                 mContext,
@@ -83,7 +88,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.CreateRecord(
                         sObjectTypeName,
                         sObject,
@@ -105,10 +110,10 @@ namespace CometD.NetCore.Salesforce.Resilience
             };
 
             return _policy.ExecuteAsync(
-                (context, token) =>
+                async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
-                    return client.DeleteRecord(sObjectTypeName, objectId);
+                    var client = await _forceClient.Value();
+                    await client.DeleteRecord(sObjectTypeName, objectId);
                 },
                 mContext,
                 cancellationToken);
@@ -125,7 +130,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.DescribeGlobal();
                 },
                 mContext,
@@ -145,7 +150,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.GetAvailableRestApiVersions(currentInstanceUrl);
                 },
                 mContext,
@@ -165,7 +170,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.GetObjectBasicInfo(objectTypeName);
                 },
                 mContext,
@@ -187,7 +192,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.GetObjectById<T>(
                         sObjectTypeName,
                         objectId,
@@ -210,7 +215,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.GetObjectDescribe(objectTypeName);
                 },
                 mContext,
@@ -228,7 +233,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.GetOrganizationLimits();
                 },
                 mContext,
@@ -248,7 +253,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.GetUserInfo(identityUrl);
                 },
                 mContext,
@@ -272,7 +277,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.InsertOrUpdateRecord(
                         sObjectTypeName,
                         fieldName,
@@ -298,7 +303,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.Query<T>(
                         queryString,
                         queryAll);
@@ -321,7 +326,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.QuerySingle<T>(
                         queryString,
                         queryAll);
@@ -343,7 +348,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await client.Search<T>(searchString);
                 },
                 mContext,
@@ -363,7 +368,7 @@ namespace CometD.NetCore.Salesforce.Resilience
             return await _policy.ExecuteAsync(
                 async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
+                    var client = await _forceClient.Value();
                     return await Task.FromResult(client.TestConnection(currentInstanceUrl));
                 },
                 mContext,
@@ -384,10 +389,10 @@ namespace CometD.NetCore.Salesforce.Resilience
             };
 
             return _policy.ExecuteAsync(
-                (context, token) =>
+                async (context, token) =>
                 {
-                    var client = _forceClient.Value().Result;
-                    return client.UpdateRecord(
+                    var client = await _forceClient.Value();
+                    await client.UpdateRecord(
                         sObjectTypeName,
                         objectId,
                         sObject,

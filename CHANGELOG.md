@@ -1,5 +1,18 @@
 # Changelog
 
+### Unreleased
+
+* Microsoft.Extensions.* dependency floor raised to 8.x for all target frameworks (required by CometD.NetCore2 2.2.0); fixes NU1605 restore errors.
+* Added unit tests: `test/CometD.UnitTest` (library) and new `test/AuthApp.UnitTest` (salesforce CLI), both net8.0, with coverlet coverage.
+* AppVeyor builds with the .NET 8 SDK and runs tests for the whole solution.
+* Added `ISalesforceAuthenticator` / `SalesforceAuthenticator` seam (additive); token factories now use it and the duplicated auth block was removed.
+* `ResilientStreamingClient.InvalidReplayIdStrategy` now defaults to a logging no-op instead of throwing `NullReferenceException`.
+* Hardened replay id parsing for the "you provided was invalid" message (missing braces, non-numeric or out-of-range ids are logged, never thrown).
+* `ResilientStreamingClient.Handshake` checks disposal first and always throws `ObjectDisposedException` when disposed; constructor validates arguments.
+* `ResilientForceClient` constructor now throws `ArgumentNullException` for null `options`.
+* `ResilientForceClient` no longer blocks on `.Result` inside async lambdas.
+* `salesforce` CLI now exits with code 1 when configuration validation fails or an error occurs (previously 0).
+
 ### 2021-04-06 v3.0.3
 
 * [Add support for handling 401 Authentication Errors from Salesforce](https://github.com/kdcllc/CometD.NetCore.Salesforce/issues/23) thanks @[apaulro](https://github.com/apaulro)

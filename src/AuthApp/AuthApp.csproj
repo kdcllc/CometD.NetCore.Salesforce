@@ -32,4 +32,7 @@
 		<Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="hostsettings*.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AuthApp.UnitTest" />
+  </ItemGroup>
 </Project>

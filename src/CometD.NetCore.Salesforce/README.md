@@ -14,5 +14,7 @@ This library includes:
 
 - `ResilientStreamingClient` class to create an event bus for Salesforce
 - `IResilientForceClient` wrapper class with Resilience for `NetCoreForce.Client`
+- `ISalesforceAuthenticator` (default `SalesforceAuthenticator`) is registered with `TryAdd`; register your own implementation before `AddResilientStreamingClient` to replace how tokens are obtained
+- `InvalidReplayIdStrategy` (on `ResilientStreamingClient`) defaults to logging a warning; set it to handle invalid replay ids
 
 Complete Sample App using this library can be found at [Bet.BuildingBlocks.SalesforceEventBus](https://github.com/kdcllc/Bet.BuildingBlocks.SalesforceEventBus)

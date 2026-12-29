@@ -148,7 +148,7 @@ schema/contract changes, anything risky.>
 
 ## Testing
 - <How it was verified. Cycle-end gate is rung 3 of the test-ladder:
-  dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj.>
+  dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build.>
 
 ## Backlog (not fixed here)
 - B<n> (<source>): <finding>

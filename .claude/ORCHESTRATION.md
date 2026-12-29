@@ -1102,7 +1102,7 @@ Cycle-end quality checks: the full build + test command below (analyzers run ins
 
 | Step | Command |
 |------|---------|
-| Tests (rung 3 — full suites, cycle end only) | dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj |
+| Tests (rung 3 — full suites, cycle end only) | dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build |
 
 Don't invent commands for tools that aren't configured. Tests must mock all external
 service/network access. Do not run rung 3 during Phase 4 tasks or TDD loops — except
@@ -1135,7 +1135,7 @@ dotnet restore CometD.NetCore.Salesforce.sln
 **Tests** (staged ladder — see `test-ladder`):
 ```bash
 dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj --filter "FullyQualifiedName~<TestClassOrMethod>"     # rungs 1–2, during Phase 4 / TDD loops
-dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj         # rung 3 — cycle end only
+dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build         # rung 3 — cycle end only
 ```
 
 **Orchestration log** (orchestrator runs these inline; Windows outside Git Bash: `_kit\log-spawn.cmd` — Git for Windows required):

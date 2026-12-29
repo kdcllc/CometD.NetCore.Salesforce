@@ -5,9 +5,9 @@ branches:
 pull_requests:
   do_not_increment_build_number: true
 image: Visual Studio 2022
-## temporary until 6.0.300 sdk is installed
+## .NET 8 SDK to build the net8.0 test projects
 install:
-  - ps: $urlCurrent = "https://dotnetcli.blob.core.windows.net/dotnet/Sdk/6.0.300/dotnet-sdk-6.0.300-win-x64.zip"
+  - ps: $urlCurrent = "https://dotnetcli.blob.core.windows.net/dotnet/Sdk/8.0.404/dotnet-sdk-8.0.404-win-x64.zip"
   - ps: $env:DOTNET_INSTALL_DIR = "$pwd\.dotnetsdk"
   - ps: mkdir $env:DOTNET_INSTALL_DIR -Force | Out-Null
   - ps: $tempFileCurrent = [System.IO.Path]::GetTempFileName()
@@ -23,7 +23,7 @@ build_script:
 
 #test: off
 test_script:
-   - dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj
+   - dotnet test CometD.NetCore.Salesforce.sln -c Release
 
 artifacts:
 - path: .\src\**\*.nupkg

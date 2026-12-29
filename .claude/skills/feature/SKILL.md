@@ -25,7 +25,7 @@ to `implementer`/`test-writer`; verification to `evaluator`. Read
 
 Spawn `terminal` for **Bash or PowerShell commands** whose raw output should not
 land here — pass the exact command, shell (`bash` or `pwsh`), and the result needed;
-it returns **only** that result. Never run `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj` yourself — spawn
+it returns **only** that result. Never run `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build` yourself — spawn
 `terminal` for rung 3. Rungs 1–2 stay with `implementer`/`test-writer` when output is
 small; they may spawn `terminal` for noisy commands where the harness allows. Exception: `_kit/log-spawn.*` is run
 inline by the orchestrator (single-line output), never via `terminal`.
@@ -70,7 +70,7 @@ Decision gate: multiple approaches → present tradeoffs and **wait**.
 
 ### Supporting skills routing
 
-`test-ladder` every implement/test package — rungs 1–2; rung 3 via spawned `terminal` (never `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj` inline).
+`test-ladder` every implement/test package — rungs 1–2; rung 3 via spawned `terminal` (never `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build` inline).
 
 | Layer touched | Skills | Rule files to cite |
 |---------------|--------|---------------------|
@@ -109,7 +109,7 @@ For each ready group (`reference/ready-groups.md`; `parallel: false` → one tas
 
 Launch `evaluator` in audit mode with matching rule files: every task's requirements, cross-task integration, regressions; if read-only, gather `terminal` evidence as Phase 4 step 3.
 **APPROVED** → Quality Checks (rung 3: full suite + lint/type) via spawned
-`terminal` with `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj`. **ISSUES** → fix via executor + re-evaluate
+`terminal` with `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build`. **ISSUES** → fix via executor + re-evaluate
 (rungs 1–2), re-audit (max 3); re-audits follow `reference/fix-cycles.md` § Provenance.
 
 **Quality Checks failure**: **Read** the log path, re-spawn `terminal` narrower, classify per ORCHESTRATION.md § Quality Checks — never dump the full suite here.

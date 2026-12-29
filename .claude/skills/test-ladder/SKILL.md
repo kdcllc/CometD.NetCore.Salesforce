@@ -17,7 +17,7 @@ Rung 1  New tests          →  only tests created or rewritten in this change
 Rung 2  Impacted tests     →  existing tests that exercise the files you changed
             │ pass
             ▼
-Rung 3  Full suites        →  dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj
+Rung 3  Full suites        →  dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build
             ONLY after every planned change in the cycle is applied
 ```
 
@@ -103,10 +103,11 @@ rung 2 is empty (brand-new module), treat it as a no-op and say so.
 ## Rung 3 — Full suites (cycle end only)
 
 ```bash
-dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj
+dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build
 ```
 
-- .NET (only stack): `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test test/CometD.UnitTest/CometD.UnitTest.csproj`
+- .NET (only stack): `dotnet build CometD.NetCore.Salesforce.sln -c Release && dotnet test CometD.NetCore.Salesforce.sln -c Release --no-build` (runs test/CometD.UnitTest and test/AuthApp.UnitTest)
+- Coverage (cycle end): `dotnet test CometD.NetCore.Salesforce.sln -c Release --collect:"XPlat Code Coverage"`
 - Code analysis (Bet.CodeAnalyzers) runs inside the build; there is no separate lint command.
 
 Forbidden until rung 3: any bare full-suite invocation or pattern-less test run.

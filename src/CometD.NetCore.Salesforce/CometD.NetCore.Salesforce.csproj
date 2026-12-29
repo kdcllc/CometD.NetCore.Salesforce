@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="CometD.UnitTest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="DependencyInjection\" />
   </ItemGroup>
 

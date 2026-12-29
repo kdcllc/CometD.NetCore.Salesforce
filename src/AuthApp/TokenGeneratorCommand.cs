@@ -103,13 +103,15 @@ namespace AuthApp
                 Console.WriteLine($"Not all of the required configurations has been provided. {exv.Message}", Color.Red);
 
                 app.ShowHelp();
+
+                return 1;
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message, Color.Red);
-            }
 
-            return 0;
+                return 1;
+            }
         }
     }
 }
