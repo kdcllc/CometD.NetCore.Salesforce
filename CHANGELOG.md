@@ -2,6 +2,22 @@
 
 Release notes for version X.Y.Z are read from the `## [X.Y.Z]` section; prereleases fall back to `## [Unreleased]`.
 
+## [4.1.0] - 2026-12-30
+
+**Changes**
+
+* Automatic resume is on by default: `SalesforceConfiguration.AutoResubscribe` (default `true`; set `false` for 4.0.0 behaviour).
+* The client tracks each topic's listeners and last replay id. It resubscribes from that id after its reconnect and after a server-forced rehandshake (`ResubscribeOnRehandshake`). A listener is never subscribed twice on one session.
+* The new `IResilientStreamingClient` interface (`IStreamingClient` is unchanged) adds the `Error` event (`StreamingClientErrorEventArgs`: `Message`, `Exception`, `Handled`) and `TryGetLastReplayId`. DI resolves it to the same instance.
+* Reconnects are single-flight and bounded at `max(Retry, 3)` consecutive attempts, then `Error` reports "reconnect attempts exhausted". Call `Handshake()` to recover.
+
+**Fixes**
+
+* Resubscribing after a reconnect no longer replays old events (#22, #36).
+* The client keeps receiving events after a forced rehandshake / 403 unknown client (#43).
+* After an invalid replay id, the client resumes from -1 on a new session and raises `Reconnect`, instead of going silent (#42). Errors are surfaced through `Error`, exceptions no longer escape the CometD callbacks, and old sessions and transports are disposed.
+* Docs: the stale TestApp README snippet is removed (#40). The docs site has an "expired access/refresh token" troubleshooting note (#32).
+
 ## [4.0.0] - 2026-12-29
 
 **Breaking changes**

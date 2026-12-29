@@ -59,5 +59,22 @@ namespace CometD.UnitTest
             Assert.Equal(-2, bound.ReplayId);
             Assert.Equal("01:00:00", bound.TokenExpiration);
         }
+
+        [Fact]
+        public void AutoResubscribe_DefaultsToTrue()
+        {
+            Assert.True(new SalesforceConfiguration().AutoResubscribe);
+        }
+
+        [Fact]
+        public void AutoResubscribe_BindsFalseFromConfiguration()
+        {
+            var dic = new Dictionary<string, string?> { { "Salesforce:AutoResubscribe", "false" } };
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(dic).Build();
+
+            var bound = configuration.GetSection("Salesforce").Get<SalesforceConfiguration>()!;
+
+            Assert.False(bound.AutoResubscribe);
+        }
     }
 }

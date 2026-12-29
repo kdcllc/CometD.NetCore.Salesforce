@@ -98,6 +98,7 @@
           <tr><td><code>Retry</code>, <code>BackoffPower</code></td><td>Authentication retry count (default 0) and exponential backoff base (default 2).</td></tr>
           <tr><td><code>TokenExpiration</code></td><td>How long a token is cached (default one hour).</td></tr>
           <tr><td><code>TokenType</code></td><td>Authorization scheme sent with CometD requests (default <code>OAuth</code>).</td></tr>
+          <tr><td><code>AutoResubscribe</code></td><td><code>bool</code>, default <code>true</code>. The client tracks your subscriptions and replay ids, and resumes them after a reconnect, a server-forced rehandshake or an invalid replay id. Set it to <code>false</code> for the 4.0.0 behaviour. See <a href="#auto-resume">Automatic resume</a>.</td></tr>
           <tr><td><code>ReadTimeOut</code></td><td>Long polling timeout in milliseconds (default 120000).</td></tr>
         </tbody>
       </table>
@@ -179,7 +180,8 @@ public class EventListenerService : IHostedService
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _client.Reconnect += (sender, reconnect) =&gt; Subscribe();
+        // No Reconnect handler is needed: with AutoResubscribe on (the default), the client handshakes and resubscribes after a reconnect.
+        // With AutoResubscribe = false, add: _client.Reconnect += (sender, reconnect) =&gt; Subscribe();
         Subscribe();
         return Task.CompletedTask;
     }
@@ -200,6 +202,44 @@ public class EventListenerService : IHostedService
     }
 }</code></pre>
       <p class="note">If Salesforce rejects a replay id as invalid, the client logs a warning by default. Set <code>InvalidReplayIdStrategy</code> to handle it yourself.</p>
+    </div>
+  </section>
+
+  <section id="auto-resume">
+    <div class="wrap">
+      <h2>Automatic resume</h2>
+      <p>With <code>AutoResubscribe</code> on (the default), <code>ResilientStreamingClient</code> remembers every topic you subscribe to, with its listeners and its replay position. It resumes them for you in three cases:</p>
+      <ul>
+        <li>After its own reconnect, when Salesforce answers with an authentication error. The client refreshes the token, creates a new session, handshakes and resubscribes each topic from its last replay id. Reconnects run one at a time, and stop after <code>max(Retry, 3)</code> failed attempts. The client then raises <code>Error</code> with the message <code>reconnect attempts exhausted</code>. Call <code>Handshake()</code> to start again, then subscribe your topics again; each resumes from its last replay id.</li>
+        <li>After a rehandshake that Salesforce forces. The session resubscribes from each channel's replay id.</li>
+        <li>After an invalid replay id. The client calls <code>InvalidReplayIdStrategy</code> first, then resumes the affected topics from <code>-1</code> (new events only) on a new session and raises <code>Reconnect</code>.</li>
+      </ul>
+      <p>A listener is never subscribed twice on one session. If your <code>Reconnect</code> handler calls <code>SubscribeTopic</code> again after the client resubscribed, nothing happens. An explicit <code>Disconnect()</code> clears the tracking, so after <code>Disconnect()</code> and <code>Handshake()</code> only the topics you subscribe to again receive events.</p>
+      <p>The <code>Error</code> event reports every Bayeux error and connection exception, except the routine long-poll time-out. <code>Handled</code> is <code>true</code> when the client recovered by itself. Handlers must not throw. If one does, the client logs it and carries on. If a reconnect fails (<code>Handled</code> is <code>false</code>, for example &quot;reconnect failed&quot; or &quot;reconnect attempts exhausted&quot;), call <code>Handshake()</code> to recover. After &quot;reconnect failed&quot; it builds a fresh session if the old one was torn down, and resubscribes your topics. After &quot;reconnect attempts exhausted&quot; it only starts the connection again, so call <code>SubscribeTopic</code> for your topics again. <code>Handshake()</code> throws if the token endpoint is still unavailable, so retry it later.</p>
+      <pre><code>client.Error += (sender, e) =&gt;
+{
+    logger.LogError(e.Exception, "Streaming error: {Message}, handled: {Handled}", e.Message, e.Handled);
+};
+
+// persist the position to resume from after a restart
+if (client.TryGetLastReplayId(topic, out var replayId))
+{
+    store.Save(topic, replayId);
+}</code></pre>
+      <p><code>TryGetLastReplayId</code> returns <code>false</code> for a topic that is not tracked, or whose token is not numeric. Set <code>AutoResubscribe</code> to <code>false</code> to get the 4.0.0 behaviour: no tracking, no automatic handshake or resubscribe. The <code>Error</code> event still works.</p>
+    </div>
+  </section>
+
+  <section id="troubleshooting-token">
+    <div class="wrap">
+      <h2>Troubleshooting: expired access/refresh token</h2>
+      <p>If the client keeps reporting <code>403::Handshake denied</code> or <code>401::Authentication invalid</code>, check these:</p>
+      <ul>
+        <li>The refresh token is still valid and was issued for this Connected App.</li>
+        <li><code>LoginUrl</code> uses the right host: <code>https://login.salesforce.com</code>, <code>https://test.salesforce.com</code> or your My Domain.</li>
+        <li><code>TokenType</code> matches what your org expects (the default is <code>OAuth</code>).</li>
+        <li>The Connected App allows refresh tokens (the <em>Perform requests at any time</em> scope).</li>
+      </ul>
     </div>
   </section>
 
