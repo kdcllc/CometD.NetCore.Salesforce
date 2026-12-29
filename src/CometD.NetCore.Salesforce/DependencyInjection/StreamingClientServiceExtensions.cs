@@ -44,6 +44,8 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddResilentForceClient(optionName);
 
             services.TryAdd(new ServiceDescriptor(typeof(IStreamingClient), typeof(T), ServiceLifetime.Singleton));
+            services.TryAddSingleton<IResilientStreamingClient>(sp => sp.GetRequiredService<IStreamingClient>() as IResilientStreamingClient
+                ?? throw new InvalidOperationException("The registered IStreamingClient does not implement IResilientStreamingClient."));
 
             return services;
         }
@@ -72,7 +74,10 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddResilentForceClient(optionName);
 
-            services.TryAddSingleton<IStreamingClient, ResilientStreamingClient>();
+            services.TryAddSingleton<ResilientStreamingClient>();
+            services.TryAddSingleton<IStreamingClient>(sp => sp.GetRequiredService<ResilientStreamingClient>());
+            services.TryAddSingleton<IResilientStreamingClient>(sp => sp.GetRequiredService<IStreamingClient>() as IResilientStreamingClient
+                ?? throw new InvalidOperationException("The registered IStreamingClient does not implement IResilientStreamingClient."));
 
             return services;
         }

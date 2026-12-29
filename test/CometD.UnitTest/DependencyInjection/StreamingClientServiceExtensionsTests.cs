@@ -295,5 +295,51 @@ namespace CometD.UnitTest.DependencyInjection
             var c3 = await lazy.Value();
             Assert.NotSame(c1, c3);
         }
+
+        [Fact]
+        public void NonGeneric_StreamingAndResilientInterfaces_ResolveToSameInstance()
+        {
+            var services = NewServices(auth: Auth());
+            services.AddResilientStreamingClient();
+            using var sp = services.BuildServiceProvider();
+
+            Assert.Same(sp.GetRequiredService<IStreamingClient>(), sp.GetRequiredService<IResilientStreamingClient>());
+        }
+
+        [Fact]
+        public void Generic_StreamingAndResilientInterfaces_ResolveToSameInstance()
+        {
+            var services = NewServices(auth: Auth());
+            services.AddResilientStreamingClient<CustomStreamingClient>();
+            using var sp = services.BuildServiceProvider();
+
+            var resilient = sp.GetRequiredService<IResilientStreamingClient>();
+            Assert.IsType<CustomStreamingClient>(resilient);
+            Assert.Same(sp.GetRequiredService<IStreamingClient>(), resilient);
+        }
+
+        [Fact]
+        public void NonGeneric_NonResilientCustomClient_ResolvingResilientInterface_Throws()
+        {
+            var services = NewServices(auth: Auth());
+            services.AddSingleton(new Mock<IStreamingClient>().Object);
+            services.AddResilientStreamingClient();
+            using var sp = services.BuildServiceProvider();
+
+            var ex = Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<IResilientStreamingClient>());
+            Assert.Equal("The registered IStreamingClient does not implement IResilientStreamingClient.", ex.Message);
+        }
+
+        [Fact]
+        public void Generic_NonResilientCustomClient_ResolvingResilientInterface_Throws()
+        {
+            var services = NewServices(auth: Auth());
+            services.AddSingleton(new Mock<IStreamingClient>().Object);
+            services.AddResilientStreamingClient<CustomStreamingClient>();
+            using var sp = services.BuildServiceProvider();
+
+            var ex = Assert.Throws<InvalidOperationException>(() => sp.GetRequiredService<IResilientStreamingClient>());
+            Assert.Equal("The registered IStreamingClient does not implement IResilientStreamingClient.", ex.Message);
+        }
     }
 }

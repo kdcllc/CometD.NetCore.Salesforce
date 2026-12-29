@@ -103,5 +103,10 @@ namespace CometD.NetCore.Salesforce
         /// The type of the Salesforce authentication token. Default "OAuth".
         /// </summary>
         public string TokenType { get; set; } = "OAuth";
+
+        /// <summary>
+        /// When true (default), the client tracks the last replay id per topic and resubscribes after reconnects and server-forced rehandshakes. Set false for 4.0.0 behaviour.
+        /// </summary>
+        public bool AutoResubscribe { get; set; } = true;
     }
 }

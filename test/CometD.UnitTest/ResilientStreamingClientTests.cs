@@ -27,6 +27,11 @@ namespace CometD.UnitTest
             {
             }
 
+            internal TestClient(Func<AsyncExpiringLazy<AccessTokenResponse>> t, IOptions<SalesforceConfiguration> o, ILogger<ResilientStreamingClient> l, FakeBayeuxSession session)
+                : base(t, o, l, (_, __) => session)
+            {
+            }
+
             public void RaiseError(string e) => ErrorExtension_ConnectionError(this, e);
 
             public void RaiseException(Exception e) => ErrorExtension_ConnectionException(this, e);
@@ -45,7 +50,7 @@ namespace CometD.UnitTest
                 return TestData.CountingLazy(n => TestData.Token("tok" + n), _ => created++);
             };
 
-            return (new TestClient(f, TestData.Options(), logger), logger, () => created, () => factoryCalls);
+            return (new TestClient(f, TestData.Options(), logger, new FakeBayeuxSession()), logger, () => created, () => factoryCalls);
         }
 
         [Fact]
