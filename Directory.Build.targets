@@ -1,5 +1,7 @@
 <Project>
 
-  <Import Project="build\dependecies.props" />
+  <ItemGroup>
+    <None Include="../../img/icon.png" Pack="true" Visible="false" PackagePath="" />
+  </ItemGroup>
 
 </Project>

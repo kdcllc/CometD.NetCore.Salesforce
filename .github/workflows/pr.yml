@@ -23,7 +23,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          global-json-file: global.json
 
       - name: Require CHANGELOG update
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}

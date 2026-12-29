@@ -41,7 +41,7 @@
   <section id="about">
     <div class="wrap">
       <h2>What it does</h2>
-      <p>Subscribe to Salesforce Platform Events and handle them with your own event listener. The library targets <code>netstandard2.0</code>, <code>netstandard2.1</code> and <code>net6.0</code>. The project is named <code>CometD.NetCore2.Salesforce</code>; its public types are in the <code>CometD.NetCore.Salesforce</code> namespace.</p>
+      <p>Subscribe to Salesforce Platform Events and handle them with your own event listener. The library targets <code>netstandard2.0</code> and <code>net10.0</code>. The project is named <code>CometD.NetCore2.Salesforce</code>; its public types are in the <code>CometD.NetCore.Salesforce</code> namespace.</p>
       <div class="grid">
         <article class="card"><h3>Streaming client</h3><p><code>ResilientStreamingClient</code> connects over CometD long polling, renews the access token after authentication failures and raises a <code>Reconnect</code> event so you can subscribe again.</p></article>
         <article class="card"><h3>REST client</h3><p><code>IResilientForceClient</code> wraps <code>NetCoreForce.Client</code> with resilience for queries and record operations.</p></article>
@@ -57,7 +57,7 @@
       <h2>Install</h2>
       <p>Add the library to your project:</p>
       <pre><code>dotnet add package CometD.NetCore.Salesforce</code></pre>
-      <p>Install the token tool (it targets .NET 6):</p>
+      <p>Install the token tool (it targets .NET 10):</p>
       <pre><code>dotnet tool install -g salesforce</code></pre>
       <p>Before connecting, create a Connected App and a Platform Event by following the <a href="setup.html">Salesforce setup guide</a>.</p>
     </div>

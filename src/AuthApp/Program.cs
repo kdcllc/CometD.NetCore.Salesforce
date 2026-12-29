@@ -1,11 +1,13 @@
-﻿using System.Reflection;
+﻿using System;
+using System.Drawing;
+using System.Reflection;
 using System.Threading.Tasks;
 
 using AuthApp.Internal;
 
 using McMaster.Extensions.CommandLineUtils;
 
-using Console = Colorful.Console;
+using Pastel;
 
 namespace AuthApp
 {
@@ -22,12 +24,12 @@ namespace AuthApp
 
         private static string GetVersion()
         {
-            return typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+            return typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
         }
 
         private int OnExecute(CommandLineApplication app, IConsole console)
         {
-            Console.WriteAscii(Constants.CLIToolName, Colorful.FigletFont.Default);
+            Console.WriteLine(Constants.CLIToolName.Pastel(Color.Green));
 
             console.WriteLine();
             console.WriteLine("You must specify at a subcommand.");

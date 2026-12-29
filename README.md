@@ -30,6 +30,10 @@ The solution contains the following:
 
 [![buymeacoffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/vyve0og)
 
+## Paid help
+
+Do you need help moving to 4.0.0, setting up the Salesforce OAuth token flow with the `salesforce` tool, or running this library in production? The maintainer, an engineer with more than 25 years of experience, does this work at King David Consulting LLC. [Use the contact form](https://kingdavidconsulting.com/contact?utm_source=nuget&utm_medium=readme&utm_campaign=cometd.netcore.salesforce) or read [SUPPORT.md](https://github.com/kdcllc/CometD.NetCore.Salesforce/blob/master/SUPPORT.md).
+
 ## Release model
 
 `master` is the only long-lived branch (`dev` is retired). Work on `feature/<name>` or `fix/<name>` branches and open a pull request to `master`.
@@ -53,7 +57,7 @@ If you like or are using this project to learn or start your solution, please gi
 
 ## Build and test
 
-Prerequisites: .NET 8 SDK or newer (the library still targets `netstandard2.0`, `netstandard2.1` and `net6.0`).
+Prerequisites: .NET 10 SDK (pinned by `global.json`). The library targets `netstandard2.0` and `net10.0`.
 
 ```bash
 dotnet build CometD.NetCore.Salesforce.sln -c Release

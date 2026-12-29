@@ -2,11 +2,13 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net6.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ToolCommandName>salesforce</ToolCommandName>
     <PackageId>salesforce</PackageId>
     <PackAsTool>True</PackAsTool>
+    <RollForward>Major</RollForward>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -18,8 +20,10 @@
     <PackageReference Include="Bet.Extensions.AzureVault" />
     <PackageReference Include="Bet.Extensions.Hosting" />
     <PackageReference Include="Bet.Extensions.Logging" />
+    <!-- pin: fixes NU1904 (transitive 4.7.0 via Bet.Extensions.Logging → ApplicationInsights) -->
+    <PackageReference Include="System.Drawing.Common" />
     <PackageReference Include="Bet.Extensions.Options" />
-    <PackageReference Include="Colorful.Console" />
+    <PackageReference Include="Pastel" />
     <PackageReference Include="McMaster.Extensions.CommandLineUtils" />
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
@@ -32,6 +36,9 @@
 		<Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="hostsettings*.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AuthApp.UnitTest" />
   </ItemGroup>

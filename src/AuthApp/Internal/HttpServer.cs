@@ -11,9 +11,9 @@ using Microsoft.Extensions.Hosting;
 
 using NetCoreForce.Client;
 
-using TextCopy;
+using Pastel;
 
-using Console = Colorful.Console;
+using TextCopy;
 
 namespace AuthApp.Internal
 {
@@ -44,7 +44,7 @@ namespace AuthApp.Internal
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             Console.WriteLine();
-            Console.WriteAscii("Token Generation Started...", Colorful.FigletFont.Default);
+            Console.WriteLine("Token Generation Started...".Pastel(Color.Green));
             Console.WriteLine();
 
             if (_hostOptions.Verbose)
@@ -61,7 +61,7 @@ namespace AuthApp.Internal
 
             if (_hostOptions.Verbose)
             {
-                Console.WriteLine($"Opening a browser window with Url: {authUrl}", Color.Blue);
+                Console.WriteLine($"Opening a browser window with Url: {authUrl}".Pastel(Color.Blue));
             }
 
             var process = ConsoleHandler.OpenBrowser(authUrl);
@@ -89,18 +89,18 @@ namespace AuthApp.Internal
 
                     if (context.Request.QueryString.Get("error") != null)
                     {
-                        Console.WriteLine($"OAuth authorization error: {context.Request.QueryString.Get("error")}.", Color.Red);
+                        Console.WriteLine($"OAuth authorization error: {context.Request.QueryString.Get("error")}.".Pastel(Color.Red));
                     }
 
                     if (context.Request.QueryString.Get("code") == null)
                     {
-                        Console.WriteLine($"Malformed authorization response {context.Request.QueryString}", Color.Red);
+                        Console.WriteLine($"Malformed authorization response {context.Request.QueryString}".Pastel(Color.Red));
                     }
 
                     // Authorization code the consumer must use to obtain the access and refresh tokens.
                     // The authorization code expires after 15 minutes.
                     var code = context.Request.QueryString.Get("code");
-                    Console.WriteLine($"The authorization code will expire in 15 minutes: {code}", Color.Blue);
+                    Console.WriteLine($"The authorization code will expire in 15 minutes: {code}".Pastel(Color.Blue));
 
                     var auth = new AuthenticationClient();
                     await auth.WebServerAsync(
@@ -110,13 +110,13 @@ namespace AuthApp.Internal
                         code,
                         $"{_config.LoginUrl}{_config.OAuthUri}");
 
-                    Console.WriteLineFormatted("Access_token = {0}", Color.Green, Color.Yellow, auth.AccessInfo.AccessToken);
+                    Console.WriteLine("Access_token = ".Pastel(Color.Yellow) + auth.AccessInfo.AccessToken.Pastel(Color.Green));
 
-                    Console.WriteLineFormatted("Refresh_token = {0}", Color.Green, Color.Yellow, auth.AccessInfo.RefreshToken);
+                    Console.WriteLine("Refresh_token = ".Pastel(Color.Yellow) + auth.AccessInfo.RefreshToken.Pastel(Color.Green));
 
                     await _clipboard.SetTextAsync(auth.AccessInfo.RefreshToken);
 
-                    Console.WriteLine($"Refresh_token copied to the Clipboard", color: Color.Yellow);
+                    Console.WriteLine($"Refresh_token copied to the Clipboard".Pastel(Color.Yellow));
 
                     _isCompleted = true;
 

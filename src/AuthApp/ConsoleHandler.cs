@@ -8,11 +8,11 @@ namespace AuthApp
 {
     internal static class ConsoleHandler
     {
-        internal static Process OpenBrowser(string url)
+        internal static Process? OpenBrowser(string url)
         {
             try
             {
-                return Process.Start(url);
+                return Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             }
             catch
             {
