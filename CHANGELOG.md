@@ -26,6 +26,7 @@ Release notes for version X.Y.Z are read from the `## [X.Y.Z]` section; prerelea
 * The CLI opens the browser with `UseShellExecute=true`.
 * Tests moved to net10.0 on xunit.v3 (`xunit.v3.mtp-off`), Microsoft.NET.Test.Sdk 18.13.0 and coverlet.collector 10.1.1.
 * CI uses the SDK from `global.json`; `publish.yml` keeps a .NET 8 runtime only for GitVersion. GitVersion `next-version` is 4.0.0.
+* Both packages now declare the MIT license on nuget.org (`PackageLicenseExpression`); the previous `PackageLicense` property was not recognised by NuGet.
 * Known: NU1902 for the transitive `Microsoft.Rest.ClientRuntime` 2.3.20 (via Bet.Extensions.AzureVault) remains.
 
 ## [3.1.0] - 2026-12-29
