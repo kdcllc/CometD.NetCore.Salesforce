@@ -1,12 +1,15 @@
 # CometD.NetCore.Salesforce
 
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://raw.githubusercontent.com/kdcllc/cometd-netcore-salesforce/master/LICENSE)
-[![Build status](https://ci.appveyor.com/api/projects/status/baalfhs6vvc38icc?svg=true)](https://ci.appveyor.com/project/kdcllc/cometd-netcore-salesforce)
-[![NuGet](https://img.shields.io/nuget/v/CometD.NetCore.Salesforce.svg)](https://www.nuget.org/packages?q=Bet.AspNetCore)
+[![PR CI](https://github.com/kdcllc/CometD.NetCore.Salesforce/actions/workflows/pr.yml/badge.svg)](https://github.com/kdcllc/CometD.NetCore.Salesforce/actions/workflows/pr.yml)
+[![Publish CI/CD](https://github.com/kdcllc/CometD.NetCore.Salesforce/actions/workflows/publish.yml/badge.svg)](https://github.com/kdcllc/CometD.NetCore.Salesforce/actions/workflows/publish.yml)
+[![NuGet](https://img.shields.io/nuget/v/CometD.NetCore.Salesforce.svg)](https://www.nuget.org/packages/CometD.NetCore.Salesforce)
 ![Nuget](https://img.shields.io/nuget/dt/CometD.NetCore.Salesforce)
-[![feedz.io](https://img.shields.io/badge/endpoint.svg?url=https://f.feedz.io/kdcllc/kdcllc/shield/CometD.NetCore.Salesforce/latest)](https://f.feedz.io/kdcllc/kdcllc/packages/CometD.NetCore.Salesforce/latest/download)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg?style=flat-square)](https://kdcllc.github.io/CometD.NetCore.Salesforce/)
 
-_Note: Pre-release packages are distributed via [feedz.io](https://f.feedz.io/kdcllc/kcllc/nuget/index.json)._
+_Note: Prerelease packages are published to NuGet.org on demand from feature/fix branches._
+
+Documentation: [project site](https://kdcllc.github.io/CometD.NetCore.Salesforce/) and [setup guide](https://kdcllc.github.io/CometD.NetCore.Salesforce/setup.html).
 
 ## Summary
 
@@ -26,6 +29,17 @@ The solution contains the following:
    Please refer to [How Are Apps Authenticated with the Web Server OAuth Authentication Flow](https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_understanding_web_server_oauth_flow.htm)
 
 [![buymeacoffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/vyve0og)
+
+## Release model
+
+`master` is the only long-lived branch (`dev` is retired). Work on `feature/<name>` or `fix/<name>` branches and open a pull request to `master`.
+
+- **Pull requests:** the `PR CI` workflow (`.github/workflows/pr.yml`) builds and tests. A change under `src/` also requires a `CHANGELOG.md` update; add the `skip-changelog` label to bypass this check.
+- **Stable releases:** merging to `master` with changes under `src/` or the build files runs the `Publish CI/CD` workflow (`.github/workflows/publish.yml`). GitVersion computes the stable version, the packages are pushed to NuGet.org (trusted publishing) and a GitHub Release is created with notes from `CHANGELOG.md`.
+- **Prereleases:** go to Actions → "Publish CI/CD" → Run workflow and select a `feature/` or `fix/` branch. The version override is optional. A stable version (without `-`) can only be published from `master`, so an override on a feature/fix branch must carry a prerelease suffix (e.g. `3.1.0-fix.1`).
+- **Next version:** edit `next-version` in `GitVersion.yml` or create a tag.
+- **Check the version locally:** `dotnet tool restore && dotnet dotnet-gitversion /showvariable SemVer`
+- **Release notes:** before merging a release PR, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (X.Y.Z is the version GitVersion will compute) so the GitHub Release uses those notes. Otherwise a prerelease uses the `## [X.Y.Z]` section when one exists, else `## [Unreleased]`, and a stable release falls back to generated notes.
 
 ## Give a Star! :star:
 

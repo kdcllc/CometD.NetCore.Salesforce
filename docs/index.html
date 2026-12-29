@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CometD.NetCore.Salesforce - Salesforce Platform Events for .NET</title>
+<meta name="description" content="A resilient Bayeux/CometD streaming client for Salesforce Platform Events in .NET, with a CLI tool for retrieving OAuth tokens.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="CometD.NetCore.Salesforce logo"><span>CometD.NetCore.Salesforce</span></a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#configuration">Configuration</a></li>
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#cli">CLI</a></li>
+        <li><a href="#releases">Releases</a></li>
+        <li><a href="setup.html">Salesforce setup</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1>CometD.NetCore.Salesforce</h1>
+      <p class="lead">A resilient Bayeux/CometD streaming client for Salesforce Platform Events in .NET.</p>
+      <div class="btns">
+        <a class="btn primary" href="#install">Get started</a>
+        <a class="btn" href="https://github.com/kdcllc/CometD.NetCore.Salesforce">GitHub</a>
+        <a class="btn" href="https://www.nuget.org/packages/CometD.NetCore.Salesforce">NuGet</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>What it does</h2>
+      <p>Subscribe to Salesforce Platform Events and handle them with your own event listener. The library targets <code>netstandard2.0</code>, <code>netstandard2.1</code> and <code>net6.0</code>. The project is named <code>CometD.NetCore2.Salesforce</code>; its public types are in the <code>CometD.NetCore.Salesforce</code> namespace.</p>
+      <div class="grid">
+        <article class="card"><h3>Streaming client</h3><p><code>ResilientStreamingClient</code> connects over CometD long polling, renews the access token after authentication failures and raises a <code>Reconnect</code> event so you can subscribe again.</p></article>
+        <article class="card"><h3>REST client</h3><p><code>IResilientForceClient</code> wraps <code>NetCoreForce.Client</code> with resilience for queries and record operations.</p></article>
+        <article class="card"><h3>Replaceable authentication</h3><p>Register your own <code>ISalesforceAuthenticator</code> before <code>AddResilientStreamingClient</code> to change how tokens are obtained.</p></article>
+        <article class="card"><h3>Token tool</h3><p>The <code>salesforce</code> .NET tool retrieves OAuth access and refresh tokens for your application.</p></article>
+      </div>
+      <p>A complete sample application is available at <a href="https://github.com/kdcllc/Bet.BuildingBlocks.SalesforceEventBus">Bet.BuildingBlocks.SalesforceEventBus</a>.</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p>Add the library to your project:</p>
+      <pre><code>dotnet add package CometD.NetCore.Salesforce</code></pre>
+      <p>Install the token tool (it targets .NET 6):</p>
+      <pre><code>dotnet tool install -g salesforce</code></pre>
+      <p>Before connecting, create a Connected App and a Platform Event by following the <a href="setup.html">Salesforce setup guide</a>.</p>
+    </div>
+  </section>
+
+  <section id="configuration">
+    <div class="wrap">
+      <h2>Configuration</h2>
+      <p>Options are bound from the <code>Salesforce</code> section of your configuration, for example <code>appsettings.json</code>. Keep secrets out of source control.</p>
+      <pre><code>{
+  "Salesforce": {
+    "ClientId": "",
+    "ClientSecret": "",
+    "RefreshToken": "",
+    "LoginUrl": "https://login.salesforce.com",
+    "OAuthUri": "/services/oauth2/token",
+    "OrganizationUrl": "",
+    "CometDUri": "/cometd/42.0",
+    "EventOrTopicUri": "/event",
+    "CustomEvent": "Custom_Event__e",
+    "ReplayId": -2,
+    "Retry": 3,
+    "BackoffPower": 2,
+    "TokenExpiration": "01:00:00"
+  }
+}</code></pre>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Key</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>ClientId</code>, <code>ClientSecret</code></td><td>Consumer Key and Consumer Secret of the Connected App.</td></tr>
+          <tr><td><code>RefreshToken</code></td><td>OAuth refresh token.</td></tr>
+          <tr><td><code>Username</code>, <code>Password</code>, <code>UserPasswordToken</code></td><td>Username/password flow, used when <code>RefreshToken</code> is empty and <code>Username</code> is set.</td></tr>
+          <tr><td><code>LoginUrl</code>, <code>OAuthUri</code></td><td>Joined to form the token endpoint.</td></tr>
+          <tr><td><code>OrganizationUrl</code></td><td>URL of your Salesforce organization. The streaming client takes the instance URL from the authentication response.</td></tr>
+          <tr><td><code>CometDUri</code></td><td>Path of the CometD endpoint on your instance.</td></tr>
+          <tr><td><code>EventOrTopicUri</code>, <code>CustomEvent</code>, <code>ReplayId</code></td><td>Read by your code to build the channel and replay position: <code>-1</code> for new events only, <code>-2</code> to replay all retained events.</td></tr>
+          <tr><td><code>Retry</code>, <code>BackoffPower</code></td><td>Authentication retry count (default 0) and exponential backoff base (default 2).</td></tr>
+          <tr><td><code>TokenExpiration</code></td><td>How long a token is cached (default one hour).</td></tr>
+          <tr><td><code>TokenType</code></td><td>Authorization scheme sent with CometD requests (default <code>OAuth</code>).</td></tr>
+          <tr><td><code>ReadTimeOut</code></td><td>Long polling timeout in milliseconds (default 120000).</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="quick-start">
+    <div class="wrap">
+      <h2>Quick start</h2>
+      <p>Register the client. It uses the <code>Salesforce</code> section by default, and needs logging to be configured.</p>
+      <pre><code>using System.IO;
+
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+var host = new HostBuilder()
+    .ConfigureAppConfiguration(config =&gt; config
+        .SetBasePath(Directory.GetCurrentDirectory())
+        .AddJsonFile("appsettings.json"))
+    .ConfigureLogging(logging =&gt; logging.AddConsole())
+    .ConfigureServices(services =&gt;
+    {
+        services.AddResilientStreamingClient();
+        services.AddHostedService&lt;EventListenerService&gt;();
+    })
+    .UseConsoleLifetime()
+    .Build();
+
+await host.RunAsync();</code></pre>
+      <p>Subscribe with <code>IStreamingClient</code> and handle messages with an <code>IMessageListener</code>:</p>
+      <pre><code>using System;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+using CometD.NetCore.Bayeux;
+using CometD.NetCore.Bayeux.Client;
+using CometD.NetCore.Salesforce;
+using CometD.NetCore.Salesforce.Messaging;
+
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+public class CustomEventPayload : MessagePayload
+{
+    public string Customer_Name__c { get; set; } = string.Empty;
+}
+
+public class CustomEventListener : IMessageListener
+{
+    private static readonly JsonSerializerOptions JsonOptions =
+        new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+    public void OnMessage(IClientSessionChannel channel, IMessage message)
+    {
+        var envelope = JsonSerializer.Deserialize&lt;MessageEnvelope&lt;CustomEventPayload&gt;&gt;(
+            message.Json, JsonOptions);
+
+        Console.WriteLine(envelope?.Data?.Payload?.Customer_Name__c);
+    }
+}
+
+public class EventListenerService : IHostedService
+{
+    private readonly IStreamingClient _client;
+    private readonly SalesforceConfiguration _options;
+    private readonly CustomEventListener _listener = new CustomEventListener();
+
+    public EventListenerService(
+        IStreamingClient client,
+        IOptions&lt;SalesforceConfiguration&gt; options)
+    {
+        _client = client;
+        _options = options.Value;
+    }
+
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        _client.Reconnect += (sender, reconnect) =&gt; Subscribe();
+        Subscribe();
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        _client.Disconnect();
+        return Task.CompletedTask;
+    }
+
+    private void Subscribe()
+    {
+        _client.Handshake();
+        _client.SubscribeTopic(
+            $"{_options.EventOrTopicUri}/{_options.CustomEvent}",
+            _listener,
+            _options.ReplayId);
+    }
+}</code></pre>
+      <p class="note">If Salesforce rejects a replay id as invalid, the client logs a warning by default. Set <code>InvalidReplayIdStrategy</code> to handle it yourself.</p>
+    </div>
+  </section>
+
+  <section id="cli">
+    <div class="wrap">
+      <h2>The <code>salesforce</code> CLI</h2>
+      <p><code>get-tokens</code> opens a web browser, asks you to log in to Salesforce and retrieves the tokens. The Connected App callback URL must be <code>http://localhost:5050/</code>.</p>
+      <pre><code># specify the login URL
+salesforce get-tokens --key:{key} --secret:{secret} --login:https://login.salesforce.com --verbose:information
+
+# use the default login URL
+salesforce get-tokens --key:{key} --secret:{secret} --verbose
+
+# read the Salesforce section of appsettings.json in the current directory
+salesforce get-tokens --section:Salesforce
+
+# read configuration from Azure Key Vault
+salesforce get-tokens --azure https://{name}.vault.azure.net/</code></pre>
+      <p>When reading from a file, the tool requires <code>ClientId</code>, <code>ClientSecret</code> and <code>LoginUrl</code>.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Switch</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>-k</code>, <code>--key</code></td><td>Salesforce Consumer Key.</td></tr>
+          <tr><td><code>-s</code>, <code>--secret</code></td><td>Salesforce Consumer Secret.</td></tr>
+          <tr><td><code>-l</code>, <code>--login</code></td><td>Salesforce login URL.</td></tr>
+          <tr><td><code>-a</code>, <code>--azure</code></td><td>Azure Key Vault URL.</td></tr>
+          <tr><td><code>-ax</code>, <code>--azureprefix</code></td><td>Toggle the hosting environment prefix for Key Vault (used by default).</td></tr>
+          <tr><td><code>-c</code>, <code>--configfile</code></td><td>Additional configuration file.</td></tr>
+          <tr><td><code>--verbose</code></td><td>Logging: <code>--verbose:information</code>, <code>:debug</code> or <code>:trace</code>.</td></tr>
+          <tr><td><code>-us</code>, <code>--usesecrets</code></td><td>Enable user secrets.</td></tr>
+          <tr><td><code>-e</code>, <code>--environment</code></td><td>Hosting environment name (Development by default).</td></tr>
+          <tr><td><code>-sn</code>, <code>--section</code></td><td>Configuration section (<code>Salesforce</code> by default).</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="releases">
+    <div class="wrap">
+      <h2>Releases</h2>
+      <ul class="list">
+        <li><code>master</code> is the only long-lived branch; the <code>dev</code> branch is retired.</li>
+        <li>Merges to <code>master</code> publish a stable version computed by GitVersion.</li>
+        <li>Prerelease packages are published manually by running the <strong>Publish CI/CD</strong> workflow on a <code>feature/</code> or <code>fix/</code> branch.</li>
+        <li>Release notes come from <a href="https://github.com/kdcllc/CometD.NetCore.Salesforce/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>CometD.NetCore.Salesforce is released under the MIT License.</div>
+    <ul>
+      <li><a href="https://github.com/kdcllc/CometD.NetCore.Salesforce">GitHub</a></li>
+      <li><a href="https://www.nuget.org/packages/CometD.NetCore.Salesforce">NuGet: library</a></li>
+      <li><a href="https://www.nuget.org/packages/salesforce">NuGet: salesforce tool</a></li>
+      <li><a href="setup.html">Salesforce setup</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
